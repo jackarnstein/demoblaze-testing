@@ -1,52 +1,65 @@
 import { type Page, type Locator, expect } from '@playwright/test';
 
 export class HomePage {
+  //User bar locators
   readonly homeLink: Locator;
   readonly contactlink: Locator;
   readonly aboutUsLink: Locator;
   readonly cartLink: Locator;
-  readonly loginLink: Locator;
+  readonly loginModal: Locator;
+  readonly signUpModal: Locator;
+  //filter bar locators
   readonly categoryLink: Locator;
   readonly phoneCategoryLink: Locator;
   readonly laptopCategoryLink: Locator;
   readonly monitorCategoryLink: Locator;
+  //sign up locators
   readonly userNameSignUpInput: Locator;
   readonly passwordSignUpInput: Locator;
-  readonly signUpLink: Locator;
+  readonly registerButton: Locator;
+  //login locators
   readonly userNameLoginInput: Locator;
   readonly passwordLoginInput: Locator;
-  readonly registerButton: Locator;
-  readonly loginPage: Locator;
+  readonly loginButton: Locator;
+  //order locators
   readonly placeOrderButton: Locator;
-  readonly purchaseButton: Locator;
   readonly totalPriceLocator: Locator;
   readonly productNameLocator: Locator;
   readonly productDescriptionLocator: Locator;
   readonly productPriceLocator: Locator;
+  readonly orderFormNameInput: Locator;
+  readonly orderFormCreditcardInput: Locator;
+  readonly purchaseButton: Locator;
+
 
   constructor(public readonly page: Page) {
+
+    //Discus with development to standardize naming conventions for modals and links
+    //This will allow for a more robust and uniform approach across the framework to support test and development
     this.homeLink = page.locator('a', { hasText: 'Home' });
     this.contactlink = page.locator('a', { hasText: 'Contact' });
     this.aboutUsLink = page.locator('a', { hasText: 'About us' });
     this.cartLink = page.locator('#cartur');
-    this.loginLink = page.locator('a', { hasText: 'Log in' });
-    this.categoryLink = page.locator('a', { hasText: 'CATEGORIES' });
+    this.loginModal = page.locator('#login2');
+    this.categoryLink = page.locator('#cat');
     this.phoneCategoryLink = page.locator('a', { hasText: 'Phones' });
     this.laptopCategoryLink = page.locator('a', { hasText: 'Laptops' });
     this.monitorCategoryLink = page.locator('a', { hasText: 'Monitors' });
-    this.signUpLink = page.locator('#signin2');
+    this.signUpModal = page.locator('#signin2');
     this.userNameSignUpInput = page.locator('#sign-username');
     this.passwordSignUpInput = page.locator('#sign-password');
     this.registerButton = page.locator('#signInModal').locator('button', { hasText: 'Sign up' });
-    this.loginPage = page.locator('#logInModal');
+    this.loginButton = page.locator('[onclick="logIn()"]');
     this.userNameLoginInput = page.locator('#loginusername');
     this.passwordLoginInput = page.locator('#loginpassword');
     this.placeOrderButton = page.locator('button[data-target="#orderModal"]')
-    this.purchaseButton = page.locator('#orderModal').locator('[onclick="purchaseOrder()"]');
+    this.purchaseButton = page.locator('#orderModal button', { hasText: 'Purchase' });
     this.productNameLocator = page.locator('.name');
     this.productDescriptionLocator = page.locator('.description');
     this.productPriceLocator = page.locator('.price-container');
     this.totalPriceLocator = page.locator('#totalp');
+    this.orderFormNameInput = page.locator('#name');
+    this.orderFormCreditcardInput = page.locator('#card');
   }
 
   async goto() {

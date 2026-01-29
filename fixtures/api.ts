@@ -11,7 +11,7 @@ export async function fetchByCategory(requestClient: APIRequestContext, category
   return body.Items || [];
 }
 
-export async function fetchAndDisplayAllProducts(requestClient: any, categories: string[]): Promise<Product[]> {
+export async function fetchAndDisplayAllProducts(requestClient: APIRequestContext, categories: string[]): Promise<Product[]> {
   const results = await Promise.all(categories.map(cat => fetchByCategory(requestClient, cat)));
   const allProducts = results.flat();
   return allProducts;

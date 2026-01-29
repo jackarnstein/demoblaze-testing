@@ -16,7 +16,7 @@ test.beforeEach(async ({ homePage }) => {
 });
 
 test('Test signup validation', async ({ homePage, randomUser }) => {
-  await homePage.signUpLink.click();
+  await homePage.signUpModal.click();
 
   //case 1: both fields empty
   const case1 = homePage.handleDialog('Please fill out Username and Password.');
@@ -47,18 +47,18 @@ test('Test signup validation', async ({ homePage, randomUser }) => {
 
   //case 5: login attempt with wrong password but right username
   //security implications from being able to identify valid usernames
-  await homePage.loginLink.click();
+  await homePage.loginModal.click();
   await homePage.userNameLoginInput.fill(randomUser.username);
   await homePage.passwordLoginInput.fill('wrongpassword');
   const case5 = homePage.handleDialog('Wrong password.');
-  await homePage.page.locator('button', { hasText: 'Log in' }).click();
+  await homePage.loginButton.click();
   await case5;
   
   //case 6: login with correct credentials
   await homePage.passwordLoginInput.clear();
   await homePage.userNameLoginInput.fill(randomUser.username);
   await homePage.passwordLoginInput.fill(randomUser.password);
-  await homePage.page.locator('button', { hasText: 'Log in' }).click();
+  await homePage.loginButton.click();
   
   await homePage.getNavBarName().then(async (name) => {
     expect(name).toContain(randomUser.username);
@@ -124,8 +124,8 @@ test('Test filter products by category and verify correct number displayed', asy
   await homePage.purchaseButton.click();
   await case1;
   // Fill in the details prompted minimal details required and complete purchase
-  await homePage.page.locator('#name').fill(randomUser.name);
-  await homePage.page.locator('#card').fill(randomUser.card);
+  await homePage.orderFormNameInput.fill(randomUser.name);
+  await homePage.orderFormCreditcardInput.fill(randomUser.card);
   await homePage.purchaseButton.click();
   // Verify purchase confirmation
   const confirmationText = await homePage.page.locator('.sweet-alert > h2').innerText();
@@ -136,24 +136,26 @@ test('Test filter products by category and verify correct number displayed', asy
 test('Remove an item from the cart', async ({ homePage }) => {
   // Find the first monitor in the list of all products
   await homePage.page.locator('.card-title').first().click();
+  const productName = await homePage.productNameLocator.innerText();
    // Add to cart and verify in cart
-  await homePage.page.locator('a', { hasText: 'Add to cart' }).click();
+  await homePage.page.locator('a', { hasText: 'Add to cart' }).click({ timeout: 10000 });
   await homePage.cartLink.click()
   await expect(homePage.page).toHaveURL("https://demoblaze.com/cart.html");
   //change our mind and remove item from cart
   await homePage.page.locator('a', { hasText: 'Delete' }).click();
   //verify cart is empty
-  await expect(homePage.page.locator('td', { hasText: "Samsung galaxy s6" })).toHaveCount(0);
+  await expect(homePage.page.locator('td', { hasText: productName })).toHaveCount(0);
   //This could be nicer for the user if we displayed a £0.00 total rather than an empty field
   await expect(homePage.totalPriceLocator).toHaveText('');
  });
 
-
+//Anti Injection Test - SQL Injection Attempt (if this fails, it indicates a serious security vulnerability)
+// The application should not allow login with SQL injection strings, there are more we can try!
 test('User input should be sanitized', async ({ homePage }) => {
-  await homePage.loginLink.click({ timeout: 10000 });
+  await homePage.loginModal.click({ timeout: 10000 });
   await homePage.userNameLoginInput.fill(" OR '1'='1");
   await homePage.passwordLoginInput.fill(" OR '1'='1");
-  await homePage.page.locator('button', { hasText: 'Log in' }).click(); 
+  await homePage.loginButton.click({timeout: 10000}); 
   await homePage.getNavBarName().then(async (name) => {
     console.log(`Logged in as user:${" OR '1'='1"} and displayed ${name}`);
     expect(name).not.toContain("Welcome");
